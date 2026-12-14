@@ -12,9 +12,10 @@ describe('HTTP: autenticación real', () => {
   })
 
   it('registra gimnasio y propietario mediante la transacción de producción', async () => {
+    const password = ' Ágil!#%+&72 '
     const result = await request(app).post('/api/auth/register').send({
       gym: { name: 'Registro HTTP', address: 'Córdoba', phone: '3515550000', contactEmail: 'gym@example.test' },
-      administrator: { fullName: 'Propietario', dni: '12345678', phone: '3515550000', email: 'owner@example.test', password: fixturePassword },
+      administrator: { fullName: 'Propietario', dni: '12345678', phone: '3515550000', email: 'owner@example.test', password },
     }).expect(201)
     expect(result.body.data.user.role).toBe('OWNER')
     expect(await GymModel.countDocuments()).toBe(1)
@@ -23,6 +24,8 @@ describe('HTTP: autenticación real', () => {
     expect(result.headers['set-cookie'].join(';')).toContain('HttpOnly')
     const profile = await request(app).get('/api/auth/me').set('Cookie', result.headers['set-cookie']).expect(200)
     expect(profile.body.data.gym.id).toBe(result.body.data.gym.id)
+    await request(app).post('/api/auth/login').send({ email: ' owner@example.test ', password }).expect(200)
+    await request(app).post('/api/auth/login').send({ email: 'owner@example.test', password: password.trim() }).expect(401)
     expect(profile.body.data.user).not.toHaveProperty('passwordHash')
   })
 
