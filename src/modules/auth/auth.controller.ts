@@ -5,8 +5,8 @@ import { decryptCookie, encryptCookie } from './session.crypto.js'
 import { authService } from './auth.service.js'
 import { AppError } from '../../shared/errors/AppError.js'
 
-const registerSchema = z.object({ gym: z.object({ name: z.string().min(1), address: z.string().min(1), phone: z.string().min(1), contactEmail: z.string().email() }), administrator: z.object({ fullName: z.string().min(1), dni: z.string().min(1), phone: z.string().min(1), email: z.string().email(), password: z.string().min(8) }) })
-const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) })
+const registerSchema = z.object({ gym: z.object({ name: z.string().trim().min(1), address: z.string().trim().min(1), phone: z.string().trim().min(1), contactEmail: z.string().trim().email() }), administrator: z.object({ fullName: z.string().trim().min(1), dni: z.string().trim().min(1), phone: z.string().trim().min(1), email: z.string().trim().email(), password: z.string().min(8) }) })
+const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1) })
 const cookies = (header?: string) => Object.fromEntries((header ?? '').split(/;\s*/).filter(Boolean).map(value => { const index = value.indexOf('='); return [value.slice(0, index), value.slice(index + 1)] }))
 const secure = process.env.NODE_ENV === 'production'
 const options = (path: string) => ({ httpOnly: true, secure, sameSite: 'lax' as const, path })
